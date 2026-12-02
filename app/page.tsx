@@ -15,9 +15,9 @@ import {
   createEmptyStudentForm,
   formatAmount,
   getPaymentAmount,
+  getPaymentThreshold,
   hasTwoMatchingNameParts,
   isPaymentComplete,
-  PAYMENT_THRESHOLD,
   WORKSHOPS,
 } from "./lib/students";
 import {
@@ -65,16 +65,16 @@ export default function Home() {
   const filtered = useMemo(() => students.filter((student) => {
     const term = search.toLowerCase().trim();
     const matchesSearch = student.childName.toLowerCase().includes(term);
-    const matchesPayment = paymentFilter === "all" || (paymentFilter === "paid" ? isPaymentComplete(student.amountPaid) : !isPaymentComplete(student.amountPaid));
+    const matchesPayment = paymentFilter === "all" || (paymentFilter === "paid" ? isPaymentComplete(student.amountPaid, student.age) : !isPaymentComplete(student.amountPaid, student.age));
     return matchesSearch && matchesPayment;
   }), [students, search, paymentFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / 10));
   const visibleStudents = filtered.slice((page - 1) * 10, page * 10);
-  const paidCount = students.filter((student) => isPaymentComplete(student.amountPaid)).length;
+  const paidCount = students.filter((student) => isPaymentComplete(student.amountPaid, student.age)).length;
   const partialPaymentCount = students.filter((student) => {
     const amount = getPaymentAmount(student.amountPaid);
-    return amount > 0 && amount < PAYMENT_THRESHOLD;
+    return amount > 0 && amount < getPaymentThreshold(student.age);
   }).length;
   const noPaymentCount = students.filter((student) => getPaymentAmount(student.amountPaid) <= 0).length;
   const maleCount = students.filter((student) => student.gender === "M").length;

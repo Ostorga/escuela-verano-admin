@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { Check, Users, X } from "lucide-react";
-import { capitalizeWords, formatAmount, WORKSHOPS } from "../lib/students";
+import { capitalizeWords, formatAmount, getPaymentAmount, WORKSHOPS } from "../lib/students";
 import type { Student, StudentForm } from "../types/student";
 import DropdownSelect from "./dropdown-select";
 
@@ -115,6 +115,11 @@ export default function EnrollmentModal({ form, editing, onFormChange, onSubmit,
                 inputMode="decimal"
                 value={form.amountPaid}
                 onChange={(event) => onFormChange({ ...form, amountPaid: event.target.value.replace(/[^0-9.,]/g, "") })}
+                onFocus={() => {
+                  if (form.amountPaid && getPaymentAmount(form.amountPaid) === 0) {
+                    onFormChange({ ...form, amountPaid: "" });
+                  }
+                }}
                 onBlur={(event) => onFormChange({ ...form, amountPaid: formatAmount(event.target.value) })}
                 placeholder="0.00"
                 aria-label="Cantidad abonada en dólares"

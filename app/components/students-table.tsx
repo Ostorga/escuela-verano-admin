@@ -115,7 +115,7 @@ export default function StudentsTable({
                 <td className="whitespace-nowrap px-5 py-[17px] text-sm text-[#776d6e]">{student.location}</td>
                 <td className="whitespace-nowrap px-5 py-[17px]"><span className="rounded-lg bg-[#f5f7f5] px-2.5 py-1.5 text-xs font-medium text-[#665b5c]">{student.workshop}</span></td>
                 <td className="whitespace-nowrap px-5 py-[17px]">
-                  <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-bold ${isPaymentComplete(student.amountPaid) ? "bg-[#e9f8eb] text-[#398247]" : "bg-[#fff4e5] text-[#a66b1e]"}`}>
+                  <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-bold ${isPaymentComplete(student.amountPaid, student.age) ? "bg-[#e9f8eb] text-[#398247]" : "bg-[#fff4e5] text-[#a66b1e]"}`}>
                     ${student.amountPaid || "0.00"}
                   </span>
                 </td>

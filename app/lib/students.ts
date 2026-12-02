@@ -1,7 +1,12 @@
 import type { StudentForm } from "../types/student";
 
 export const WORKSHOPS = ["Arte", "Cocina", "Costura", "Boy Scout"];
-export const PAYMENT_THRESHOLD = 3.5;
+
+export function getPaymentThreshold(age: number) {
+  if (age >= 14) return 5;
+  if (age >= 4) return 3.5;
+  return 2.5;
+}
 
 export function createEmptyStudentForm(): StudentForm {
   return {
@@ -19,8 +24,8 @@ export function createEmptyStudentForm(): StudentForm {
   };
 }
 
-export function isPaymentComplete(amountPaid: string) {
-  return getPaymentAmount(amountPaid) >= PAYMENT_THRESHOLD;
+export function isPaymentComplete(amountPaid: string, age: number) {
+  return getPaymentAmount(amountPaid) >= getPaymentThreshold(age);
 }
 
 export function getPaymentAmount(amountPaid: string) {
@@ -38,7 +43,7 @@ export function formatAmount(amountPaid: string) {
   }
   const digits = cleaned.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
   if (!digits) return "";
-  return `${digits.slice(0, -2) || "0"}.${digits.slice(-2).padStart(2, "0")}`;
+  return `${digits}.00`;
 }
 
 export function capitalizeWords(value: string) {
