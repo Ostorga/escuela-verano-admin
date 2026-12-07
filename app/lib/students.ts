@@ -20,7 +20,7 @@ export function createEmptyStudentForm(): StudentForm {
     phoneNumber: "",
     multimediaAuthorized: false,
     amountPaid: "",
-    workshop: WORKSHOPS[0]
+    workshop: ""
   };
 }
 

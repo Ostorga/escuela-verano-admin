@@ -4,6 +4,14 @@
   --primary: #8F3F00;
   --secondary: #66402C;
   --page: #f7f1e6;
+  --surface: #fff;
+  --border: #e8ece8;
+  --success: #2e6b3b;
+  --muted: #766454;
+  --warning: #805000;
+  --warning-soft: #fff4e5;
+  --warning-border: #f0d7a8;
+  --danger: #8a3c3c;
 }
 
 * { box-sizing: border-box; }
@@ -15,6 +23,7 @@ body {
 }
 button, input, select { font: inherit; }
 button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 ::selection { background: #ADEBB3; color: #3D2D2E; }
 
 

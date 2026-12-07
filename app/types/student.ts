@@ -2,6 +2,7 @@ export type Gender = "M" | "F";
 
 export type Student = {
   id: string;
+  enrolledAt?: number;
   childName: string;
   gender?: Gender;
   age: number;
