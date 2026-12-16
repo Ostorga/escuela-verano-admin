@@ -1,21 +1,27 @@
 "use client";
 
-import { BookOpen, ChevronRight, LayoutDashboard } from "lucide-react";
+import { BookOpen, CalendarCheck, ChevronRight, LayoutDashboard } from "lucide-react";
+
+type SidebarView = "enrollments" | "attendance";
 
 type SidebarProps = {
   mobileNav: boolean;
   sidebarCollapsed: boolean;
+  activeView: SidebarView;
   studentCount: number;
   onCloseMobileNav: () => void;
   onToggleCollapsed: () => void;
+  onNavigate: (view: SidebarView) => void;
 };
 
 export default function Sidebar({
   mobileNav,
   sidebarCollapsed,
+  activeView,
   studentCount,
   onCloseMobileNav,
-  onToggleCollapsed
+  onToggleCollapsed,
+  onNavigate,
 }: SidebarProps) {
   return (
     <>
@@ -24,10 +30,25 @@ export default function Sidebar({
         {(!sidebarCollapsed || mobileNav) && (
           <>
             <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.16em] text-[#a19898]">Espacio de trabajo</p>
-            <button className="flex items-center gap-3 rounded-xl bg-[#ADEBB3]/45 px-3 py-3 text-left text-sm font-semibold text-[#3D2D2E]">
-              <LayoutDashboard size={18} /> Inscripciones
-              <span className="ml-auto rounded-full bg-white px-2 py-0.5 text-[11px]">{studentCount}</span>
-            </button>
+            <nav className="space-y-1" aria-label="Módulos">
+              <button
+                type="button"
+                onClick={() => onNavigate("enrollments")}
+                aria-current={activeView === "enrollments" ? "page" : undefined}
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition ${activeView === "enrollments" ? "bg-[#ADEBB3]/45 text-[#3D2D2E]" : "text-[var(--muted)] hover:bg-[var(--page)]"}`}
+              >
+                <LayoutDashboard size={18} /> Inscripciones
+                <span className="ml-auto rounded-full bg-white px-2 py-0.5 text-[11px]">{studentCount}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate("attendance")}
+                aria-current={activeView === "attendance" ? "page" : undefined}
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition ${activeView === "attendance" ? "bg-[#ADEBB3]/45 text-[#3D2D2E]" : "text-[var(--muted)] hover:bg-[var(--page)]"}`}
+              >
+                <CalendarCheck size={18} /> Asistencia
+              </button>
+            </nav>
             <div className="mt-auto rounded-2xl bg-[#f6f8f6] p-4">
               <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-white"><BookOpen size={18} /></div>
               <p className="text-sm font-semibold">Escuela de verano</p>

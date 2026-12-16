@@ -11,6 +11,8 @@ import Pagination from "./components/pagination";
 import Sidebar from "./components/sidebar";
 import StudentsTable from "./components/students-table";
 import SummaryCards from "./components/summary-cards";
+import AttendanceManager from "./components/attendance-manager";
+import { getAgeGroupCounts } from "./lib/age-groups";
 import {
   createEmptyStudentForm,
   formatAmount,
@@ -28,14 +30,6 @@ import {
 } from "./lib/firebase/students";
 import type { Student, StudentForm } from "./types/student";
 
-const AGE_STAGES = [
-  { name: "Primera infancia", range: "1-3 años", min: 1, max: 3 },
-  { name: "Pequeños", range: "4-6 años", min: 4, max: 6 },
-  { name: "Medianos", range: "7-10 años", min: 7, max: 10 },
-  { name: "Grandes", range: "11-13 años", min: 11, max: 13 },
-  { name: "Pre adolescentes", range: "14-16 años", min: 14, max: 16 },
-];
-
 export default function Home() {
   const [students, setStudents] = useState<Student[]>([]);
   const [ready, setReady] = useState(false);
@@ -52,6 +46,7 @@ export default function Home() {
   const [duplicateStudentName, setDuplicateStudentName] = useState<string | null>(null);
   const [mobileNav, setMobileNav] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [activeView, setActiveView] = useState<"enrollments" | "attendance">("enrollments");
   const [form, setForm] = useState<StudentForm>(createEmptyStudentForm);
 
   useEffect(() => {
@@ -109,11 +104,7 @@ export default function Home() {
     workshop,
     count: students.filter((student) => student.workshop === workshop).length
   }));
-  const ageGroupCounts = useMemo(() => AGE_STAGES.map(({ name, range, min, max }) => ({
-    name,
-    range,
-    count: students.filter((student) => student.age >= min && student.age <= max).length
-  })), [students]);
+  const ageGroupCounts = useMemo(() => getAgeGroupCounts(students), [students]);
 
   useEffect(() => { setPage(1); }, [search, paymentFilter]);
 
@@ -254,13 +245,26 @@ async function confirmDeleteStudent() {
         <Sidebar
           mobileNav={mobileNav}
           sidebarCollapsed={sidebarCollapsed}
+          activeView={activeView}
           studentCount={students.length}
           onCloseMobileNav={() => setMobileNav(false)}
           onToggleCollapsed={() => setSidebarCollapsed((collapsed) => !collapsed)}
+          onNavigate={(view) => {
+            setActiveView(view);
+            setMobileNav(false);
+          }}
         />
 
         <main className="min-w-0 flex-1 px-5 py-8 sm:px-8 lg:px-6 lg:py-10 xl:px-10">
           <div className="mx-auto max-w-[1180px]">
+            {activeView === "attendance" ? (
+              <AttendanceManager
+                students={students}
+                studentsReady={ready}
+                studentsError={firebaseError}
+              />
+            ) : (
+              <>
             <div className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-center">
               <div>
                 <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-[var(--secondary)]"><CalendarDays size={14} aria-hidden="true" /> ESCUELA DE VERANO / 2026</p>
@@ -308,6 +312,8 @@ async function confirmDeleteStudent() {
                   ? "Cargando estudiantes..."
                   : "Datos sincronizados con Firebase en tiempo real."}
             </p>
+              </>
+            )}
           </div>
         </main>
       </div>
